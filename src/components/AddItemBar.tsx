@@ -8,28 +8,51 @@ type Props = {
   onAdd: (params: { name: string; catalogItem: ItemCatalog | null; quantity: number; unit: string }) => void
 }
 
+/** Quita acentos/mayúsculas para que el autocomplete encuentre "jamon" al escribir "jamón". */
+function normalize(s: string) {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
 export default function AddItemBar({ catalog, onAdd }: Props) {
   const [text, setText] = useState('')
   const [quantity, setQuantity] = useState(1)
+  const [selected, setSelected] = useState<ItemCatalog | null>(null)
   const [showSuggestions, setShowSuggestions] = useState(false)
 
   const suggestions = useMemo(() => {
     if (!text.trim()) return []
-    const q = text.trim().toLowerCase()
-    return catalog.filter((c) => c.name.toLowerCase().includes(q)).slice(0, 6)
+    const q = normalize(text)
+    return catalog
+      .filter((c) => normalize(c.name).includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .slice(0, 6)
   }, [text, catalog])
 
-  const submit = (chosen?: ItemCatalog) => {
-    const name = chosen ? chosen.name : text.trim()
+  const pick = (item: ItemCatalog) => {
+    setText(item.name)
+    setSelected(item)
+    setQuantity(item.default_quantity ?? 1)
+    setShowSuggestions(false)
+  }
+
+  const submit = () => {
+    const name = text.trim()
     if (!name) return
+    // Si lo que hay escrito ya no coincide con el artículo seleccionado, se trata como texto libre.
+    const chosen = selected && normalize(selected.name) === normalize(name) ? selected : null
     onAdd({
       name,
-      catalogItem: chosen ?? null,
+      catalogItem: chosen,
       quantity,
       unit: chosen?.default_unit ?? 'ud',
     })
     setText('')
     setQuantity(1)
+    setSelected(null)
     setShowSuggestions(false)
   }
 
@@ -42,8 +65,11 @@ export default function AddItemBar({ catalog, onAdd }: Props) {
           value={text}
           onChange={(e) => {
             setText(e.target.value)
+            setSelected(null)
             setShowSuggestions(true)
           }}
+          onFocus={() => setShowSuggestions(true)}
+          onBlur={() => setTimeout(() => setShowSuggestions(false), 100)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') submit()
           }}
@@ -51,9 +77,12 @@ export default function AddItemBar({ catalog, onAdd }: Props) {
         {showSuggestions && suggestions.length > 0 && (
           <ul className="suggestions">
             {suggestions.map((s) => (
-              <li key={s.id} onMouseDown={() => submit(s)}>
+              <li key={s.id} onMouseDown={() => pick(s)}>
                 <span>{s.name}</span>
-                {s.preferred_brand && <span className="tag">{s.preferred_brand}</span>}
+                <span className="suggestion-tags">
+                  {s.preferred_brand && <span className="tag">{s.preferred_brand}</span>}
+                  {s.preferred_store && <span className="tag tag-store">{s.preferred_store}</span>}
+                </span>
               </li>
             ))}
           </ul>
@@ -62,11 +91,12 @@ export default function AddItemBar({ catalog, onAdd }: Props) {
       <input
         className="input qty-input"
         type="number"
-        min={1}
+        min={0.1}
+        step="any"
         value={quantity}
         onChange={(e) => setQuantity(Number(e.target.value) || 1)}
       />
-      <button className="btn btn-primary btn-add" onClick={() => submit()}>
+      <button className="btn btn-primary btn-add" onClick={submit}>
         +
       </button>
     </div>

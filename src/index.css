@@ -436,3 +436,91 @@ body {
   padding: 10px;
   margin-top: 10px;
 }
+
+/* ---- Cantidades editables en la lista de la compra ---- */
+.qty-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.qty-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qty-edit-input {
+  width: 52px;
+  text-align: center;
+  padding: 4px;
+}
+
+.item-unit {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.item-name-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item-pref {
+  font-size: 0.76rem;
+  color: var(--primary-dark);
+  background: rgba(47, 143, 91, 0.1);
+  border-radius: 6px;
+  padding: 1px 6px;
+  width: fit-content;
+}
+
+.item-default-qty {
+  margin-left: 8px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.suggestion-tags {
+  display: flex;
+  gap: 4px;
+}
+
+.tag-store {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+/* ---- Historial ---- */
+.activity-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.activity-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.activity-icon {
+  font-size: 1.2rem;
+}
+
+.activity-body p {
+  margin: 0 0 2px;
+}

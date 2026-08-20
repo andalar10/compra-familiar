@@ -70,7 +70,12 @@ export default function ItemSets() {
     const item = await findOrCreateCatalogItem(currentFamily.id, newItemText.trim())
     const { data, error } = await supabase
       .from('item_set_entries')
-      .insert({ item_set_id: setId, item_catalog_id: item.id, quantity: 1, unit: item.default_unit })
+      .insert({
+        item_set_id: setId,
+        item_catalog_id: item.id,
+        quantity: item.default_quantity ?? 1,
+        unit: item.default_unit,
+      })
       .select('*')
       .single()
     if (!error && data) {

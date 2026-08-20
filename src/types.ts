@@ -35,6 +35,7 @@ export type ItemCatalog = {
   preferred_store: string | null
   notes: string | null
   default_unit: string
+  default_quantity: number
   avg_purchase_interval_days: number | null
   last_purchased_at: string | null
 }
@@ -73,5 +74,17 @@ export type ShoppingListItem = {
   checked: boolean
   checked_at: string | null
   added_by: string | null
+  created_at: string
+}
+
+export type ActivityLogEntry = {
+  id: string
+  family_id: string
+  actor_id: string | null
+  action: 'insert' | 'update' | 'delete'
+  table_name: string
+  record_id: string | null
+  summary: string | null
+  details: Record<string, any> | null
   created_at: string
 }

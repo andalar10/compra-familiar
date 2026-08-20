@@ -42,6 +42,7 @@ export default function Catalog() {
         preferred_store: draft.preferred_store ?? null,
         notes: draft.notes ?? null,
         default_unit: draft.default_unit ?? 'ud',
+        default_quantity: draft.default_quantity && draft.default_quantity > 0 ? draft.default_quantity : 1,
       })
       .eq('id', editing)
     if (!error) {
@@ -103,6 +104,17 @@ export default function Catalog() {
                   />
                 </label>
                 <label>
+                  Cantidad habitual
+                  <input
+                    className="input"
+                    type="number"
+                    min={0.1}
+                    step="any"
+                    value={draft.default_quantity ?? 1}
+                    onChange={(e) => setDraft((d) => ({ ...d, default_quantity: Number(e.target.value) || 1 }))}
+                  />
+                </label>
+                <label>
                   Unidad por defecto
                   <input
                     className="input"
@@ -130,7 +142,12 @@ export default function Catalog() {
             ) : (
               <div className="card-header" onClick={() => startEdit(item)}>
                 <div>
-                  <h3>{item.name}</h3>
+                  <h3>
+                    {item.name}
+                    <span className="item-default-qty">
+                      {item.default_quantity ?? 1} {item.default_unit}
+                    </span>
+                  </h3>
                   {(item.preferred_brand || item.preferred_store) && (
                     <p className="muted">
                       {item.preferred_brand} {item.preferred_store && `· ${item.preferred_store}`}

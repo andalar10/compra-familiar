@@ -39,7 +39,13 @@ export default function FamilyPage() {
 
   const handleRegisterPasskey = async () => {
     const { error } = await registerPasskey()
-    setPasskeyMsg(error ? 'No se pudo registrar la huella/passkey en este dispositivo.' : 'Huella/passkey registrada ✅')
+    if (error) {
+      const detail = error?.message ?? String(error)
+      console.error('Error registrando passkey:', error)
+      setPasskeyMsg(`No se pudo registrar la huella/passkey en este dispositivo. (${detail})`)
+    } else {
+      setPasskeyMsg('Huella/passkey registrada ✅')
+    }
   }
 
   return (

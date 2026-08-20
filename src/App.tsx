@@ -8,6 +8,7 @@ import ItemSets from './pages/ItemSets'
 import Catalog from './pages/Catalog'
 import Receipts from './pages/Receipts'
 import FamilyPage from './pages/FamilyPage'
+import Activity from './pages/Activity'
 import './index.css'
 
 function AppShell() {
@@ -27,6 +28,7 @@ function AppShell() {
           <Route path="/sets" element={<ItemSets />} />
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/receipts" element={<Receipts />} />
+          <Route path="/activity" element={<Activity />} />
           <Route path="/family" element={<FamilyPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -43,6 +45,9 @@ function AppShell() {
         </NavLink>
         <NavLink to="/receipts">
           🧾<span>Facturas</span>
+        </NavLink>
+        <NavLink to="/activity">
+          🕘<span>Historial</span>
         </NavLink>
         <NavLink to="/family">
           👨‍👩‍👧<span>Familia</span>

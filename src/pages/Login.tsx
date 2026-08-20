@@ -10,7 +10,10 @@ export default function Login() {
     setBusy(true)
     setError(null)
     const { error } = await signInWithPasskey()
-    if (error) setError('No se pudo iniciar sesión con huella/passkey. Prueba con Google.')
+    if (error) {
+      console.error('Error iniciando sesión con passkey:', error)
+      setError('No se pudo iniciar sesión con huella/passkey. Prueba con Google.')
+    }
     setBusy(false)
   }
 

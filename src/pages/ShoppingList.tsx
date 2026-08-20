@@ -74,7 +74,8 @@ export default function ShoppingList() {
     }
   }
 
-  const addSuggested = (c: ItemCatalog) => handleAdd({ name: c.name, catalogItem: c, quantity: 1, unit: c.default_unit })
+  const addSuggested = (c: ItemCatalog) =>
+    handleAdd({ name: c.name, catalogItem: c, quantity: c.default_quantity ?? 1, unit: c.default_unit })
 
   const toggleChecked = async (item: ShoppingListItem) => {
     const checked = !item.checked
@@ -89,6 +90,15 @@ export default function ShoppingList() {
     setItems((prev) => prev.filter((i) => i.id !== item.id))
     await supabase.from('shopping_list_items').delete().eq('id', item.id)
   }
+
+  const updateQuantity = async (item: ShoppingListItem, quantity: number) => {
+    const safeQty = Math.max(0.1, quantity)
+    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, quantity: safeQty } : i)))
+    await supabase.from('shopping_list_items').update({ quantity: safeQty }).eq('id', item.id)
+  }
+
+  const catalogFor = (item: ShoppingListItem) =>
+    item.item_catalog_id ? catalog.find((c) => c.id === item.item_catalog_id) ?? null : null
 
   const finishTrip = async () => {
     if (!list) return
@@ -143,20 +153,56 @@ export default function ShoppingList() {
               {categoryIcon(catId === 'none' ? null : catId)} {categoryName(catId === 'none' ? null : catId)}
             </h3>
             <ul className="item-list">
-              {catItems.map((item) => (
-                <li key={item.id} className={item.checked ? 'checked' : ''}>
-                  <label>
-                    <input type="checkbox" checked={item.checked} onChange={() => toggleChecked(item)} />
-                    <span className="item-name">{item.name_snapshot}</span>
-                    <span className="item-qty">
-                      {item.quantity} {item.unit}
-                    </span>
-                  </label>
-                  <button className="remove-btn" onClick={() => removeItem(item)}>
-                    ✕
-                  </button>
-                </li>
-              ))}
+              {catItems.map((item) => {
+                const pref = catalogFor(item)
+                return (
+                  <li key={item.id} className={item.checked ? 'checked' : ''}>
+                    <label>
+                      <input type="checkbox" checked={item.checked} onChange={() => toggleChecked(item)} />
+                      <span className="item-name-wrap">
+                        <span className="item-name">{item.name_snapshot}</span>
+                        {pref && (pref.preferred_brand || pref.preferred_store) && (
+                          <span className="item-pref">
+                            {pref.preferred_brand}
+                            {pref.preferred_brand && pref.preferred_store && ' · '}
+                            {pref.preferred_store}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                    <div className="qty-stepper">
+                      <button
+                        type="button"
+                        className="qty-btn"
+                        onClick={() => updateQuantity(item, item.quantity - 1)}
+                        aria-label="Restar cantidad"
+                      >
+                        −
+                      </button>
+                      <input
+                        className="input qty-edit-input"
+                        type="number"
+                        min={0.1}
+                        step="any"
+                        value={item.quantity}
+                        onChange={(e) => updateQuantity(item, Number(e.target.value) || 1)}
+                      />
+                      <button
+                        type="button"
+                        className="qty-btn"
+                        onClick={() => updateQuantity(item, item.quantity + 1)}
+                        aria-label="Sumar cantidad"
+                      >
+                        +
+                      </button>
+                      <span className="item-unit">{item.unit}</span>
+                    </div>
+                    <button className="remove-btn" onClick={() => removeItem(item)}>
+                      ✕
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           </div>
         ))

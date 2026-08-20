@@ -37,13 +37,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithPasskey = async () => {
-    const { error } = await (supabase.auth as any).signInWithPasskey()
-    return { error }
+    try {
+      const { error } = await (supabase.auth as any).signInWithPasskey()
+      return { error }
+    } catch (err) {
+      return { error: err }
+    }
   }
 
   const registerPasskey = async () => {
-    const { error } = await (supabase.auth as any).registerPasskey()
-    return { error }
+    try {
+      const { error } = await (supabase.auth as any).registerPasskey()
+      return { error }
+    } catch (err) {
+      return { error: err }
+    }
   }
 
   const signOut = async () => {
